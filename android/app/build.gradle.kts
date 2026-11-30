@@ -53,6 +53,8 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    // The scanner library pulls in an old Fragment release that breaks permission results.
+    implementation("androidx.fragment:fragment:1.8.5")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Google's QR scanner screen: no camera permission and almost no app size.
