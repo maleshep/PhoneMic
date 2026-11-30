@@ -59,8 +59,9 @@ a different one, so losing it means uninstalling and reinstalling the app.
 
 - The QR code carries a secret token and the PC's key fingerprint. The app talks only to the PC
   holding that key, and only on private network addresses.
-- Anyone with the QR link can send audio to your PC, so don't share it. To replace it, delete the
-  `data` folder, restart the server and scan again.
+- Anyone with the QR link can send audio to your PC, so don't share it. To replace it, delete only
+  `data\token.txt`, restart the server and scan again. Don't delete the whole `data` folder:
+  `data\signing` may hold your backup of the app signing key.
 
 ## Troubleshooting
 
