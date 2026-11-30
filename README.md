@@ -55,6 +55,10 @@ To use more than one computer, tap the computer's name at the top of the app, th
 Open PhoneMic on the computer, open the app, tap the mic. For speech-to-text apps such as Granola,
 make CABLE Output the default input in Windows.
 
+Closing the PC window keeps PhoneMic running in the notification area, next to the clock.
+Click its icon, or open PhoneMic again, to bring the window back. To stop it, right-click the
+icon and choose **Quit PhoneMic**.
+
 ## Updates
 
 The app checks the latest GitHub release when you open it and downloads a newer version by itself.
@@ -84,7 +88,7 @@ a different one, so losing it means uninstalling and reinstalling the app.
   off. If the PC's address changed, scan the new QR code.
 - Mic stops with the screen off: on Samsung phones, set **Apps > PhoneMic > Battery** to
   **Unrestricted**.
-- PhoneMic.exe says it is already running: close the other copy, or the `server.py` window.
+- PhoneMic.exe says it is already running: close the `server.py` window.
 - List PC audio devices (browser fallback setup): `.\.venv\Scripts\python.exe server.py --list-devices`
 
 The interface uses the [Inter](https://rsms.me/inter/) font (SIL Open Font License).

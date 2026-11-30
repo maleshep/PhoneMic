@@ -17,7 +17,6 @@
   --light-a: #c6ff3d;
   --light-b: #2fe0a0;
   --light: 0.2; /* how bright the light behind the glass is; the voice raises it */
-  --voice: 0;
   color-scheme: dark;
 }
 
@@ -48,7 +47,7 @@ body {
 
 /* Soft light behind the glass. Plain radial gradients, so it stays cheap to animate. */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.aurora i { position: absolute; width: 130vw; height: 130vw; max-width: 600px; max-height: 600px; border-radius: 50%; opacity: calc(var(--light) + var(--voice) * 0.22); scale: calc(1 + var(--voice) * 0.14); transition: opacity 0.12s linear, scale 0.12s linear; }
+.aurora i { position: absolute; width: 130vw; height: 130vw; max-width: 600px; max-height: 600px; border-radius: 50%; opacity: var(--light); will-change: transform, opacity; }
 .aurora i:nth-child(1) { left: -72vw; top: 12vh; background: radial-gradient(closest-side, var(--light-a), transparent); }
 .aurora i:nth-child(2) { right: -78vw; top: 30vh; background: radial-gradient(closest-side, var(--light-b), transparent); }
 .aurora i:nth-child(3) { left: -14vw; bottom: -82vw; background: radial-gradient(closest-side, var(--light-a), transparent); }
@@ -111,25 +110,32 @@ body[data-state="muted"] .switcher button[aria-current="true"] i { background: v
 /* The waveform ring wraps the round button. Both are centred in this square. */
 .orb { position: relative; flex: none; width: min(90vw, 48vh, 350px); height: min(90vw, 48vh, 350px); }
 .orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#mic {
+#mic, #glow {
   position: absolute;
   left: 22%;
   top: 22%;
   width: 56%;
   height: 56%;
+  border-radius: 50%;
+  will-change: transform;
+}
+/* The live glow is its own layer: it only fades and grows, so its blur is drawn once. */
+#glow { pointer-events: none; opacity: 0; will-change: transform, opacity; }
+body[data-state="live"] #glow { box-shadow: 0 0 54px -4px rgb(198 255 61 / 0.7); }
+body:not([data-state="live"]) #glow { visibility: hidden; }
+#mic {
   display: grid;
   place-items: center;
-  border-radius: 50%;
   background: radial-gradient(circle at 50% 18%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.045) 70%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 2px 1px rgb(255 255 255 / 0.2), 0 26px 50px -22px rgb(0 0 0 / 0.9);
-  transform: scale(calc(1 + var(--voice) * 0.045));
-  transition: box-shadow 0.25s, color 0.25s;
+  transition: box-shadow 0.25s, color 0.25s, scale 0.16s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
-#mic:active { transform: scale(0.95); }
+/* Pressing uses scale, which stacks with the voice's transform instead of fighting it. */
+#mic:active { scale: 0.95; }
 body[data-state="connecting"] #mic { color: var(--muted); }
 body[data-state="live"] #mic {
   background: radial-gradient(circle at 50% 16%, #e4ff9a, var(--lime) 46%, #a4e019);
-  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.75), inset 0 -14px 28px rgb(66 98 0 / 0.28), 0 0 calc(34px + var(--voice) * 40px) -6px rgb(198 255 61 / 0.65);
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.75), inset 0 -14px 28px rgb(66 98 0 / 0.28);
   color: var(--ink);
 }
 body[data-state="muted"] #mic {

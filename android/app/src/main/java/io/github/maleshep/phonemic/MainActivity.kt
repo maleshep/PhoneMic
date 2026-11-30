@@ -254,7 +254,13 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun installUpdate() = runOnUiThread {
-            if (!updater.install()) say("Turn on \"Allow from this source\", come back, and tap Install again.")
+            try {
+                if (!updater.install(this@MainActivity)) {
+                    say("Turn on \"Allow from this source\", come back, and tap Install again.")
+                }
+            } catch (error: Exception) {
+                say("The installer could not open (${error.message}). Get the update from PhoneMic's GitHub releases page.")
+            }
         }
     }
 }

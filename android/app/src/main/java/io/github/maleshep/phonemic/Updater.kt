@@ -1,5 +1,6 @@
 package io.github.maleshep.phonemic
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -111,17 +112,20 @@ class Updater(private val context: Context, private val onChange: () -> Unit) {
         }
     }
 
-    /** Returns true if the installer opened; false if Android first needs the "install apps" switch. */
-    fun install(): Boolean {
+    /**
+     * Returns true if the installer opened; false if Android first needs the "install apps" switch.
+     * Takes the visible activity: Android crashes an app that opens a screen from its app-wide context.
+     */
+    fun install(activity: Activity): Boolean {
         val file = apk?.takeIf { it.exists() } ?: return true
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            context.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
+        if (!activity.packageManager.canRequestPackageInstalls()) {
+            activity.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
             )
             return false
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        context.startActivity(
+        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
+        activity.startActivity(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),

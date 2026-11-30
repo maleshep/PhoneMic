@@ -10,6 +10,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use server::{Options, Shared, Snapshot};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, WindowEvent};
 
 #[tauri::command]
 fn state(shared: tauri::State<'_, Arc<Shared>>) -> Snapshot {
@@ -45,13 +48,67 @@ fn options() -> Options {
     options
 }
 
+/// Brings the window back from the tray.
+fn show(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// The tray icon is how you get the window back, or really quit.
+fn tray(app: &tauri::App) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "open", "Open PhoneMic", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit PhoneMic", true, None::<&str>)?;
+    let mut icon = TrayIconBuilder::new()
+        .tooltip("PhoneMic")
+        .menu(&Menu::with_items(app, &[&open, &quit])?)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "open" => show(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show(tray.app_handle());
+            }
+        });
+    if let Some(image) = app.default_window_icon() {
+        icon = icon.icon(image.clone());
+    }
+    icon.build(app)?;
+    Ok(())
+}
+
 fn main() {
     let shared = Arc::new(Shared::default());
-    server::start(options(), shared.clone());
+    // Test runs use their own port or data folder, and mustn't wake the copy you're using.
+    let testing = std::env::args().len() > 1;
 
-    let result = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if !testing {
+        // Opening PhoneMic again shows the running copy. This must be the first plugin.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)));
+    }
+    let server_state = shared.clone();
+    let result = builder
         .manage(shared)
         .invoke_handler(tauri::generate_handler![state])
+        .setup(move |app| {
+            // Started here, so a second copy has already left before it could claim the port.
+            server::start(options(), server_state);
+            tray(app)?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Closing the window keeps the mic connection running in the tray.
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .run(tauri::generate_context!());
 
     if let Err(error) = result {
