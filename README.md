@@ -63,6 +63,10 @@ icon and choose **Quit PhoneMic**.
 
 The app checks the latest GitHub release when you open it and downloads a newer version by itself.
 Tap **Install** and confirm. The first time, Android asks you to let PhoneMic install apps.
+In versions before 1.2.0 the Install button closes the app, so install the newer APK from the
+releases page instead.
+
+For a PC where you can't install drivers, see [docs/work-pc.md](docs/work-pc.md).
 
 To publish a version, commit your changes and run:
 
