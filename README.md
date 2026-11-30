@@ -4,12 +4,23 @@ Use an Android phone as a microphone for a Windows PC over your own Wi-Fi. The a
 straight from the phone to the PC and shows up as a normal mic in Meet, Teams, Granola and others.
 
 - **Android app:** keeps the mic running with the screen off, and updates itself from GitHub releases.
-- **PC server:** a small Python program that plays the phone's audio into a virtual cable.
-- **Browser fallback:** the same server also serves a web page, if you'd rather not install the app.
+- **PC app** (`pc/`, Tauri and Rust): plays the phone's audio into a virtual cable and shows its voice.
+- **Browser fallback:** `server.py` (Python) serves a web page, if you'd rather not install the phone app.
 
 ## PC setup (once)
 
-1. Run inside this folder:
+1. Download `PhoneMic.exe` from the latest release. It needs the Microsoft Edge WebView2 Runtime,
+   which Windows 11 includes. It isn't code-signed, so Windows SmartScreen or work security tools
+   may warn about it or block it. It keeps its pairing key in `%LOCALAPPDATA%\PhoneMic`, or in a
+   `data` folder beside the exe if one already exists.
+
+   To build it yourself (needs Rust with the Microsoft C++ build tools):
+
+   ```powershell
+   cd pc; cargo build --release --features custom-protocol
+   ```
+
+   Only for the browser fallback:
 
    ```powershell
    python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -32,12 +43,16 @@ straight from the phone to the PC and shows up as a normal mic in Meet, Teams, G
 
 1. On the phone, download the `.apk` from this repository's latest release and open it.
    Android asks you to allow installs from your browser.
-2. Start `start.bat` on the PC. If Windows Firewall asks, allow **Private networks**.
+2. Open `PhoneMic.exe` on the PC. If Windows Firewall asks, allow
+   **Private networks**.
 3. In the app, tap **Scan QR code**.
+
+To use more than one computer, tap the computer's name at the top of the app, then
+**Add a computer**. Tap a name to switch, or rename it (for example Home and Work).
 
 ## Every day
 
-Run `start.bat`, open the app, tap the mic. For speech-to-text apps such as Granola,
+Open PhoneMic on the computer, open the app, tap the mic. For speech-to-text apps such as Granola,
 make CABLE Output the default input in Windows.
 
 ## Updates
@@ -69,6 +84,7 @@ a different one, so losing it means uninstalling and reinstalling the app.
   off. If the PC's address changed, scan the new QR code.
 - Mic stops with the screen off: on Samsung phones, set **Apps > PhoneMic > Battery** to
   **Unrestricted**.
-- List PC audio devices: `.\.venv\Scripts\python.exe server.py --list-devices`
+- PhoneMic.exe says it is already running: close the other copy, or the `server.py` window.
+- List PC audio devices (browser fallback setup): `.\.venv\Scripts\python.exe server.py --list-devices`
 
 The interface uses the [Inter](https://rsms.me/inter/) font (SIL Open Font License).

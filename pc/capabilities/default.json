@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The window only reads PhoneMic's own state.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

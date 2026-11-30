@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,6 +22,7 @@ import androidx.webkit.WebViewAssetLoader
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Shows the bundled interface and connects its buttons to the native mic and updater. */
@@ -30,6 +32,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var updater: Updater
     private var pageReady = false
     private var notice = ""
+    private val backClosesSheet = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = web.evaluateJavascript("window.PhoneMic.back()", null)
+    }
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (granted(Manifest.permission.RECORD_AUDIO)) {
@@ -66,6 +71,15 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(getColor(R.color.bg))
             addView(web)
         }
+        // Behave like an app, not a web page: no scrollbars, zoom, text-size changes or long-press menu.
+        web.isVerticalScrollBarEnabled = false
+        web.isHorizontalScrollBarEnabled = false
+        web.isHapticFeedbackEnabled = true
+        web.isLongClickable = false
+        web.setOnLongClickListener { true }
+        web.settings.setSupportZoom(false)
+        web.settings.textZoom = 100
+        onBackPressedDispatcher.addCallback(this, backClosesSheet)
         setContentView(frame)
         // Android 15 draws apps edge to edge, so keep the page clear of the system bars and keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
@@ -101,7 +115,7 @@ class MainActivity : ComponentActivity() {
         val state = JSONObject()
             .put("mic", MicState.json())
             .put("update", updater.json())
-            .put("paired", Pairing.load(this)?.host ?: JSONObject.NULL)
+            .put("computers", computers())
             .put("notice", notice)
             .put("version", BuildConfig.VERSION_NAME)
             .put(
@@ -113,6 +127,25 @@ class MainActivity : ComponentActivity() {
                     .put("gain", MicService.gainPercent(this)),
             )
         web.evaluateJavascript("window.PhoneMic.render($state)", null)
+    }
+
+    /** For the screen: names and addresses only, never tokens. */
+    private fun computers(): JSONArray {
+        val selected = Pairing.load(this)?.fingerprint
+        return JSONArray(
+            Pairing.all(this).map {
+                JSONObject()
+                    .put("id", it.fingerprint)
+                    .put("label", it.label)
+                    .put("host", it.host)
+                    .put("selected", it.fingerprint == selected)
+            },
+        )
+    }
+
+    private fun stopIfRunning() {
+        if (MicState.status != "idle") MicService.send(this, MicService.STOP)
+        MicState.message = ""
     }
 
     private fun say(text: String) {
@@ -139,9 +172,8 @@ class MainActivity : ComponentActivity() {
             say("That isn't a PhoneMic code. Scan the QR code in the PhoneMic window on your PC.")
             return
         }
-        if (MicState.status != "idle") MicService.send(this, MicService.STOP)
-        pairing.save(this)
-        MicState.message = ""
+        stopIfRunning()
+        Pairing.add(this, pairing)
         say("")
     }
 
@@ -193,12 +225,29 @@ class MainActivity : ComponentActivity() {
         fun pairLink(link: String) = runOnUiThread { pair(link) }
 
         @JavascriptInterface
-        fun forget() = runOnUiThread {
-            if (MicState.status != "idle") MicService.send(this@MainActivity, MicService.STOP)
-            Pairing.forget(this@MainActivity)
-            MicState.message = ""
+        fun selectComputer(id: String) = runOnUiThread {
+            if (Pairing.load(this@MainActivity)?.fingerprint != id) {
+                stopIfRunning()
+                Pairing.select(this@MainActivity, id)
+                say("")
+            }
+        }
+
+        @JavascriptInterface
+        fun renameComputer(name: String) = runOnUiThread {
+            Pairing.rename(this@MainActivity, name)
+            push()
+        }
+
+        @JavascriptInterface
+        fun removeComputer() = runOnUiThread {
+            stopIfRunning()
+            Pairing.removeSelected(this@MainActivity)
             say("")
         }
+
+        @JavascriptInterface
+        fun sheet(open: Boolean) = runOnUiThread { backClosesSheet.isEnabled = open }
 
         @JavascriptInterface
         fun checkUpdate() = runOnUiThread { updater.refresh(force = true) }

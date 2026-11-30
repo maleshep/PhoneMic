@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PhoneMic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="starting" data-phone="none">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <section id="pair" class="view">
+    <h1 id="pairTitle">Starting…</h1>
+    <p id="pairHint"></p>
+    <div class="code glass"><div class="paper"><canvas id="qr" width="10" height="10" aria-label="Pairing QR code"></canvas></div></div>
+    <p class="address" id="address"></p>
+    <button type="button" class="glass" id="copy" disabled>Copy pairing link</button>
+  </section>
+
+  <section id="connected" class="view">
+    <div class="orb">
+      <canvas id="ring" aria-hidden="true"></canvas>
+      <div class="disc" id="disc">
+        <svg class="icon-mic" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="8.5" y="2.5" width="7" height="12.5" rx="3.5"/>
+          <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8 21.5h8"/>
+        </svg>
+        <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.5 8.5v3a3.5 3.5 0 0 0 5.7 2.7M15.5 11V6a3.5 3.5 0 0 0-6.6-1.6M5 11.5a7 7 0 0 0 11.7 5.2M19 11.5a7 7 0 0 1-.5 2.6M12 18.5v3M8 21.5h8M3.5 3.5l17 17"/>
+        </svg>
+      </div>
+    </div>
+    <h1 id="liveTitle">Phone is live</h1>
+    <p id="liveHint"></p>
+    <p class="address" id="liveAddress"></p>
+    <button type="button" class="glass" id="showCode">Show pairing code</button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

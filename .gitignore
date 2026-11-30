@@ -10,8 +10,15 @@ vb-cable/
 __pycache__/
 .claude/
 
+# Windows build output
+*.exe
+
 # Android build output
 android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+
+# Tauri build output
+pc/target/
+pc/gen/

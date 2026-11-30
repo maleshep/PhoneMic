@@ -131,13 +131,30 @@ class AudioOut:
         self.buffer = None
 
 
+HOME_NETWORKS = tuple(
+    ipaddress.ip_network(n) for n in ("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")
+)
+
+
+def is_lan(address):
+    return any(ipaddress.ip_address(address) in network for network in HOME_NETWORKS)
+
+
 def lan_ip():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
             s.connect(("10.255.255.255", 1))  # picks the LAN interface; sends nothing
-            return s.getsockname()[0]
+            address = s.getsockname()[0]
         except OSError:
-            return "127.0.0.1"
+            address = "127.0.0.1"
+    if is_lan(address):
+        return address
+    # A VPN can own that route; the phone needs the Wi-Fi or Ethernet address instead.
+    try:
+        others = socket.gethostbyname_ex(socket.gethostname())[2]
+    except OSError:
+        others = []
+    return next((a for a in others if is_lan(a)), address)
 
 
 def load_token():

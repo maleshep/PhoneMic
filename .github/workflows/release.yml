@@ -1,15 +1,15 @@
-name: Release Android app
+name: Release
 
-# Push a tag like v1.2.0 to build, sign and publish that version.
+# Push a tag like v1.2.0 to build and publish the Android app and the Windows app.
 on:
   push:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +42,52 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
           cp "$APK" "PhoneMic-${GITHUB_REF_NAME#v}.apk"
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: PhoneMic-*.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set the version from the tag
+        shell: bash
+        working-directory: pc
+        run: |
+          sed -i -E "s/^version = \"[0-9.]+\"/version = \"${GITHUB_REF_NAME#v}\"/" Cargo.toml
+          sed -i -E "s/\"version\": \"[0-9.]+\"/\"version\": \"${GITHUB_REF_NAME#v}\"/" tauri.conf.json
+
+      - name: Test
+        working-directory: pc
+        run: cargo test
+
+      - name: Build PhoneMic.exe
+        shell: bash
+        working-directory: pc
+        run: |
+          cargo build --release --features custom-protocol
+          cp target/release/phonemic.exe ../PhoneMic.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: PhoneMic.exe
+          if-no-files-found: error
+
+  publish:
+    needs: [android, windows] # publish only when both builds pass
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" PhoneMic-*.apk --title "PhoneMic ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" PhoneMic-*.apk PhoneMic.exe --repo "$GITHUB_REPOSITORY" --title "PhoneMic ${GITHUB_REF_NAME#v}" --generate-notes

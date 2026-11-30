@@ -116,6 +116,8 @@ class MicService : Service() {
                             ready = true
                             retries = 0
                             MicState.pc = body.optString("pc")
+                            Pairing.learnName(this@MicService, pairing.fingerprint, MicState.pc)
+                            if (muted) webSocket.send("""{"type":"mute"}""") // tell the PC after reconnecting
                             update(if (muted) "muted" else "live", "")
                         }
                         "pong" -> {
