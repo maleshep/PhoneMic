@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>PhoneMic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.500v3"/></svg>
+        <h1>PhoneMic</h1>
+      </div>
+      <div class="chip" role="status"><i></i><span id="status">Not paired</span></div>
+    </header>
+
+    <button type="button" class="banner" id="update" hidden>
+      <span><b id="updateTitle"></b><small id="updateText"></small></span>
+      <em id="updateAction"></em>
+    </button>
+
+    <p class="notice" id="notice" role="alert" hidden></p>
+
+    <section id="pairing" class="pairing" hidden>
+      <div class="glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 14v2h2"/></svg>
+      </div>
+      <h2>Pair with your PC</h2>
+      <p>Start PhoneMic on your PC, then scan the QR code it shows. You only do this once.</p>
+      <button type="button" class="primary" id="scan">Scan QR code</button>
+      <details>
+        <summary>Paste the link instead</summary>
+        <input id="link" type="url" placeholder="https://192.168…" autocomplete="off" spellcheck="false" aria-label="Pairing link">
+        <button type="button" class="secondary" id="pairLink">Pair</button>
+      </details>
+    </section>
+
+    <div id="live" class="live" hidden>
+      <section class="stage">
+        <div class="orb">
+          <canvas id="ring" aria-hidden="true"></canvas>
+          <button id="mic" type="button" aria-label="Start microphone">
+            <svg class="icon-mic" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="12" rx="3"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.500M8.500 21.500h7"/>
+            </svg>
+            <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 9v2.500a3 3 0 0 0 5.100 2.100M15 10.500v-5a3 3 0 0 0-5.900-.8M5.500 11.500a6.500 6.500 0 0 0 10.800 4.900M18.500 11.500a6.500 6.500 0 0 1-.4 2.200M12 18v3.500M8.500 21.500h7M3.500 3.500l17 17"/>
+            </svg>
+          </button>
+        </div>
+        <h2 id="headline">Tap to start</h2>
+        <p id="hint"></p>
+      </section>
+
+      <dl class="stats">
+        <div><dt>Time</dt><dd id="time">0:00</dd></div>
+        <div><dt>Network</dt><dd id="ping">–</dd></div>
+        <div><dt>PC buffer</dt><dd id="buffer">–</dd></div>
+      </dl>
+
+      <section class="card">
+        <h3>Voice</h3>
+        <label class="row">
+          <span>Noise suppression<small>Cuts fans and hum</small></span>
+          <input type="checkbox" role="switch" data-setting="noise">
+        </label>
+        <label class="row">
+          <span>Echo cancellation<small>Only if the phone can hear your speakers</small></span>
+          <input type="checkbox" role="switch" data-setting="echo">
+        </label>
+        <label class="row">
+          <span>Auto volume<small>Evens out loud and quiet speech</small></span>
+          <input type="checkbox" role="switch" data-setting="auto">
+        </label>
+        <label class="slider">
+          <span>Mic boost <output id="gainValue">100%</output></span>
+          <input type="range" id="gain" min="0" max="300" step="5" value="100">
+        </label>
+      </section>
+
+      <button type="button" class="secondary danger" id="stop">Stop microphone</button>
+    </div>
+
+    <footer>
+      <span id="version"></span>
+      <button type="button" id="check">Check for updates</button>
+      <button type="button" id="forget" hidden>Unpair</button>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

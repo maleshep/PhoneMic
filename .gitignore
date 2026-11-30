@@ -1,0 +1,17 @@
+# Pairing token and private key: never commit
+data/
+*.pem
+*.jks
+*.keystore
+
+# Local tools and third-party downloads
+.venv/
+vb-cable/
+__pycache__/
+.claude/
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
